@@ -22,6 +22,9 @@ struct ContentView: View {
 
     @EnvironmentObject private var busyTime: BusyTimeModel
 
+    @AppStorage(OverrideSettings.minutesKey) private var overrideMinutesSetting = OverrideSettings.defaultMinutes
+    @AppStorage(OverrideSettings.maxPerDayKey) private var overrideMaxPerDay = OverrideSettings.defaultMaxPerDay
+
     @State private var overrideUntil: Date? = UserDefaults.standard.object(forKey: ContentView.overrideKey) as? Date
 
     @Environment(\.scenePhase) private var scenePhase
@@ -29,10 +32,13 @@ struct ContentView: View {
     private let store = ManagedSettingsStore()
     private static let selectionKey = "blockedSelection"
     private static let overrideKey = "overrideUntil"
-    /// How long an emergency override lifts the block (prototype default).
-    static let overrideMinutes = 5
     /// Placeholder daily limit for the limit screen until the allowance formula is built.
     static let demoLimitMinutes = 120
+
+    private var overrideActive: Bool {
+        if let overrideUntil { return overrideUntil > .now }
+        return false
+    }
 
     /// True when the block should be on right now.
     private var shouldBlockNow: Bool {
@@ -78,6 +84,7 @@ struct ContentView: View {
             useOwnCalendars()
             applyScheduleLimit()
             checkLimitReached()
+            endOverrideIfExpired()
         }
         .onReceive(AuthorizationCenter.shared.$authorizationStatus) { status in
             authStatus = status
@@ -198,6 +205,8 @@ struct ContentView: View {
 
             dailyLimitSection
 
+            overrideSection
+
             Section {
                 if let overrideUntil, overrideUntil > .now {
                     Text("Override active until \(overrideUntil.formatted(date: .omitted, time: .shortened))")
@@ -275,8 +284,9 @@ struct ContentView: View {
                     .fontWeight(.bold)
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(timeLimitOn ? "Daily limit reached: apps blocked" : "Shield active on selected app(s)")
-                        .foregroundStyle(.red)
+                    Text(overrideActive ? "Emergency override: apps unblocked for now"
+                         : timeLimitOn ? "Daily limit reached: apps blocked" : "Shield active on selected app(s)")
+                        .foregroundStyle(overrideActive ? .orange : .red)
                         .fontWeight(.bold)
                     // Read back what iOS actually saved, as proof the block was applied.
                     Text(savedShieldSummary)
@@ -293,6 +303,24 @@ struct ContentView: View {
             }
         } header: {
             Text("Blocked apps")
+        }
+    }
+
+    private var overrideSection: some View {
+        Section {
+            Stepper("Unblocks for: \(overrideMinutesSetting) min",
+                    value: $overrideMinutesSetting, in: OverrideSettings.minutesRange)
+            Stepper("Max per day: \(OverrideSettings.describe(maxPerDay: overrideMaxPerDay))",
+                    value: $overrideMaxPerDay, in: OverrideSettings.maxPerDayRange)
+            if overrideMaxPerDay > 0 {
+                Text("Used today: \(min(OverrideSettings.usedToday, overrideMaxPerDay)) of \(overrideMaxPerDay)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Emergency override")
+        } footer: {
+            Text("An override needs a short breathing pause first. Fewer overrides means more friction.")
         }
     }
 
@@ -349,6 +377,11 @@ struct ContentView: View {
 
     /// Turns the block on now, or (with a time limit) starts counting usage instead.
     private func updateBlocking() {
+        // During an emergency override, keep everything paused until it ends.
+        if let overrideUntil, overrideUntil > .now {
+            clearShield()
+            return
+        }
         guard timeLimitOn else {
             applyShield(selection)
             return
@@ -382,7 +415,7 @@ struct ContentView: View {
     /// and shows the limit screen once.
     private func checkLimitReached() {
         limitReachedAt = timeLimitOn ? TimeLimit.reachedToday : nil
-        if let reached = limitReachedAt, shownLimitFor != reached {
+        if let reached = limitReachedAt, shownLimitFor != reached, !overrideActive {
             shownLimitFor = reached
             showLimitScreen = true
         }
@@ -406,26 +439,30 @@ struct ContentView: View {
     // Emergency override: lift the shield for a few minutes, then put it back.
     // The blocking itself (applyShield) is unchanged; this only pauses it.
     private func startOverride() {
-        let until = Date.now.addingTimeInterval(TimeInterval(ContentView.overrideMinutes * 60))
+        OverrideSettings.recordOverride()
+        let until = Date.now.addingTimeInterval(TimeInterval(OverrideSettings.minutes * 60))
         overrideUntil = until
         UserDefaults.standard.set(until, forKey: ContentView.overrideKey)
-        store.shield.applications = nil
-        store.shield.applicationCategories = nil
-        store.shield.webDomains = nil
-        store.shield.webDomainCategories = nil
+        clearShield()
+        // A block set by the time limit lives in the monitor extension's own settings store,
+        // which the app can't edit. Stopping monitoring makes the extension lift it
+        // (intervalDidEnd); monitoring restarts when the override ends.
+        if timeLimitOn { TimeLimit.stopMonitoring() }
         Task {
             try? await Task.sleep(for: .seconds(until.timeIntervalSinceNow))
             endOverrideIfExpired()
         }
     }
 
-    // Note: this only runs while the app is open or when it's reopened. Re-blocking
-    // while the app is closed needs a DeviceActivity monitor extension (later step).
+    // Note: this only runs while the app is open or when it's reopened, so the block
+    // comes back the next time DataLife is opened after the override ends.
     private func endOverrideIfExpired() {
         guard let until = overrideUntil, until <= .now else { return }
         overrideUntil = nil
         UserDefaults.standard.removeObject(forKey: ContentView.overrideKey)
-        if shouldBlockNow { applyShield(selection) }
+        checkLimitReached()
+        // Puts the block back if needed and restarts the time limit monitoring.
+        updateBlocking()
     }
 
     // Persist the picker selection so the UI matches the saved shield after a relaunch.

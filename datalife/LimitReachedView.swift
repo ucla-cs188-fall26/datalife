@@ -21,12 +21,26 @@ struct LimitReachedView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Emergency Override") {
-                    showBreathing = true
+                if OverrideSettings.canOverride {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Button("Emergency Override") {
+                            showBreathing = true
+                        }
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.red)
+                        if let left = OverrideSettings.remainingToday {
+                            Text("\(left) left today")
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                } else {
+                    Text("No overrides left today")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.secondary)
                 }
-                .font(.title3)
-                .fontWeight(.semibold)
-                .foregroundColor(.red)
                 Spacer()
             }
             .padding(.bottom, 32)
@@ -81,7 +95,7 @@ struct LimitReachedView: View {
                 dismiss()
             }
         }) {
-            BreathingView(continueTitle: "Unblock for \(ContentView.overrideMinutes) min") {
+            BreathingView(continueTitle: "Unblock for \(OverrideSettings.minutes) min") {
                 overrideConfirmed = true
             }
         }

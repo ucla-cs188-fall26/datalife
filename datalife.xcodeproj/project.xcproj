@@ -18,7 +18,7 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/datalife.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/DataLifeMonitor.appex", "id": "000000000000000000000121", "type": "wrapper.app-extension", "index": false, "target-membership": [ "datalife/copy/Embed Foundation Extensions" ], "code-sign-on-copy": true, "remove-on-copy": true },
+        { "path": "<PRODUCTS>/DataLifeMonitor.appex", "id": "000000000000000000000121", "type": "wrapper.app-extension", "index": false, "target-membership": [ "datalife/copy/Embed Foundation Extensions" ] },
       ],
     },
   ],
@@ -76,8 +76,7 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2,7",
       },
-    },
-    {
+    }, {
       "name": "DataLifeMonitor",
       "id": "000000000000000200000000",
       "product": "Products/DataLifeMonitor.appex",
@@ -94,7 +93,10 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "DataLifeMonitor-Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "DataLifeMonitor",
-        "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks @executable_path/../../Frameworks",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).datalife.DataLifeMonitor",
         "PRODUCT_NAME": "$(TARGET_NAME)",
