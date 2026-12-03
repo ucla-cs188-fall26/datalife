@@ -216,6 +216,15 @@ struct ContentView: View {
                 // Preview of the screen shown when the daily limit is reached.
                 Button("Show Limit Reached Screen") { showLimitScreen = true }
                 Button("Take a Breather") { showBreathing = true }
+                // During an emergency override: end it early and block the apps again right away.
+                if overrideActive {
+                    Button {
+                        endOverrideNow()
+                    } label: {
+                        Label("Re-block Apps Now", systemImage: "lock.fill")
+                    }
+                    .foregroundStyle(.red)
+                }
                 Button("Breathing Timer Settings") { showBreathingSettings = true }
             }
 
@@ -458,6 +467,11 @@ struct ContentView: View {
     // comes back the next time DataLife is opened after the override ends.
     private func endOverrideIfExpired() {
         guard let until = overrideUntil, until <= .now else { return }
+        endOverrideNow()
+    }
+
+    /// Ends the emergency override (early or on time) and puts the block back.
+    private func endOverrideNow() {
         overrideUntil = nil
         UserDefaults.standard.removeObject(forKey: ContentView.overrideKey)
         checkLimitReached()
