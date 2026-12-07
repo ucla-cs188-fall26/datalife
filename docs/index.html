@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataLife: Screen time that fits your schedule</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    line-height: 1.6;
+    color: #1f2328;
+    background: #ffffff;
+  }
+  header { text-align: center; padding: 32px 0 8px; }
+  header h1 { font-size: 2.4rem; margin: 0; }
+  header p { font-size: 1.15rem; color: #57606a; margin: 6px 0 0; }
+  nav { text-align: center; margin: 16px 0 8px; font-size: 0.95rem; }
+  nav a { margin: 0 8px; color: #0969da; text-decoration: none; }
+  h2 { margin-top: 56px; padding-bottom: 6px; border-bottom: 1px solid #d0d7de; }
+  h3 { margin-bottom: 4px; }
+  img { max-width: 100%; border-radius: 8px; border: 1px solid #d0d7de; }
+  blockquote {
+    margin: 16px 0;
+    padding: 8px 16px;
+    border-left: 4px solid #0969da;
+    background: #f6f8fa;
+    color: #33383d;
+  }
+  blockquote cite { display: block; font-size: 0.9rem; color: #57606a; font-style: normal; margin-top: 4px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { border: 1px solid #d0d7de; border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin-top: 0; }
+  .chosen { border: 2px solid #1a7f37; background: #f0fff4; }
+  .badge { display: inline-block; font-size: 0.8rem; font-weight: 600; color: #fff; background: #1a7f37; border-radius: 12px; padding: 2px 10px; }
+  .video { position: relative; padding-top: 56.25%; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #d0d7de; }
+  code { background: #f6f8fa; padding: 1px 5px; border-radius: 4px; }
+  footer { margin-top: 64px; font-size: 0.9rem; color: #57606a; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DataLife</h1>
+  <p>Less scrolling on busy days, without deleting your apps.</p>
+</header>
+
+<nav>
+  <a href="#problem">Problem</a>
+  <a href="#research">Research</a>
+  <a href="#sketches">Sketches</a>
+  <a href="#prototypes">Prototypes</a>
+  <a href="#goals">Design goals</a>
+  <a href="#demo">Demo</a>
+  <a href="#testing">Testing</a>
+</nav>
+
+<p>Haseeb Garfinkel, Benjamin Man, Owen Johnson, CS 188, Fall 2026, UCLA</p>
+
+<h2 id="problem">Problem</h2>
+<p>
+  Students who want to cut back on recreational phone use struggle to balance schoolwork
+  with habitual scrolling. Existing blockers are either too rigid, blocking apps students
+  need for class, work and group chats, or too easy to dismiss. Many students then
+  override them out of habit or give up on them entirely.
+</p>
+<p>
+  <strong>DataLife</strong> is an iOS app that adjusts a student's daily recreational
+  screen time to their schedule. On busy days it gives them less, and on free days it
+  gives them more. It reads only when events on their Apple Calendar start and end, plus
+  any busy times they add by hand. When they really need a blocked app, a short breathing
+  pause makes them stop and think before it unlocks.
+</p>
+
+<h2 id="research">User research</h2>
+<p>What we learned:</p>
+<ul>
+  <li>Students often scroll longer than they intended, especially when they're unsure how to start an assignment.</li>
+  <li>Students get into the habit of dismissing ordinary screen-time limits.</li>
+  <li>Strict blocking is frustrating when apps are needed for classes, work or changing plans.</li>
+  <li>Students want flexibility and control, but also enough friction to interrupt impulsive overrides.</li>
+  <li>Not every student keeps an accurate calendar.</li>
+</ul>
+
+<blockquote>
+  "Participant quote goes here."
+  <cite>Participant 1</cite>
+</blockquote>
+
+<h2 id="sketches">Sketches and storyboards</h2>
+<div class="grid">
+  <figure>
+    <img src="images/sketch1.jpg" alt="Early sketch of the DataLife app">
+    <figcaption>Early sketch</figcaption>
+  </figure>
+  <figure>
+    <img src="images/storyboard1.jpg" alt="Storyboard of a student on a busy day">
+    <figcaption>Storyboard</figcaption>
+  </figure>
+</div>
+
+<h2 id="prototypes">Parallel prototypes: how much time to allow</h2>
+<p>
+  Demo feedback suggested other ways to turn a student's schedule into a daily allowance,
+  so we prototyped three versions of the time-allocation algorithm side by side.
+</p>
+
+<div class="grid">
+  <div class="card chosen">
+    <span class="badge">Chosen</span>
+    <h3>A: Busy-hours reduction</h3>
+    <p>Start from a free-day allowance (120 min) and remove 15 minutes for every busy hour, never going below 30 minutes.</p>
+    <p><em>2 busy hours → 90 min; 6 busy hours → 30 min.</em></p>
+    <img src="images/prototype-a.png" alt="Screenshot of prototype A">
+  </div>
+  <div class="card">
+  </div>
+  <div class="card">
+  </div>
+</div>
+
+<h3>What testers said</h3>
+
+<h3>Why we chose A</h3>
+
+<h2 id="goals">Design goals</h2>
+<table>
+  <tr><th>Goal</th><th>How DataLife reflects it</th></tr>
+  <tr>
+    <td>Fit the student's day</td>
+    <td>The daily limit follows the calendar: busier days get a smaller allowance, and free days get more.</td>
+  </tr>
+  <tr>
+    <td>Never block what students need</td>
+    <td>Only apps the student picks are blocked. Calls, texts and every other app keep working.</td>
+  </tr>
+  <tr>
+    <td>Flexible, but with friction</td>
+    <td>The emergency override works, but only after a short breathing pause. It unblocks apps for a few minutes, then they lock again automatically.</td>
+  </tr>
+  <tr>
+    <td>Work without a perfect calendar</td>
+    <td>Students can add busy times by hand (once or weekly). Calendar access is optional.</td>
+  </tr>
+  <tr>
+    <td>Respect privacy</td>
+    <td>Everything stays on the phone. DataLife reads when events start and end, not what they are, and nothing is sent to a server.</td>
+  </tr>
+</table>
+
+<h3>Where we fall short</h3>
+<ul>
+  <li>The allowance updates when DataLife is opened. iOS doesn't let it run in the background, so calendar changes made while the app is closed are picked up later.</li>
+  <li>If an event is cancelled after the limit was reached, the apps stay blocked for the rest of the day.</li>
+  <li>Busy time treats every event the same: a 1-hour lecture counts the same as a 1-hour midterm.</li>
+</ul>
+
+<h2 id="demo">Demo</h2>
+
+<h2 id="testing">Usability testing</h2>
+
+<h3>Where people hesitated or got stuck</h3>
+
+<h3>What we'd change next</h3>
+
+<footer>
+  <p>
+    <a href="https://github.com/ucla-cs188-fall26/datalife">Source code and install instructions on GitHub</a>
+  </p>
+  <p>CS 188 · UCLA · Fall 2026</p>
+</footer>
+
+</body>
+</html>
