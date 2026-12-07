@@ -317,10 +317,16 @@ struct ContentView: View {
 
     private var overrideSection: some View {
         Section {
-            Stepper("Unblocks for: \(overrideMinutesSetting) min",
-                    value: $overrideMinutesSetting, in: OverrideSettings.minutesRange)
-            Stepper("Max per day: \(OverrideSettings.describe(maxPerDay: overrideMaxPerDay))",
-                    value: $overrideMaxPerDay, in: OverrideSettings.maxPerDayRange)
+            Stepper("Unblocks for: \(LimitReachedView.format(minutes: overrideMinutesSetting))") {
+                overrideMinutesSetting = OverrideSettings.step(overrideMinutesSetting, in: OverrideSettings.minutesSteps, up: true)
+            } onDecrement: {
+                overrideMinutesSetting = OverrideSettings.step(overrideMinutesSetting, in: OverrideSettings.minutesSteps, up: false)
+            }
+            Stepper("Max per day: \(OverrideSettings.describe(maxPerDay: overrideMaxPerDay))") {
+                overrideMaxPerDay = OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: true)
+            } onDecrement: {
+                overrideMaxPerDay = OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: false)
+            }
             if overrideMaxPerDay > 0 {
                 Text("Used today: \(min(OverrideSettings.usedToday, overrideMaxPerDay)) of \(overrideMaxPerDay)")
                     .font(.footnote)

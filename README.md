@@ -1,6 +1,8 @@
 # datalife
 
-DataLife is an iOS app (Swift / SwiftUI) that helps students cut down on recreational phone use. It blocks the apps you pick once you've used them for a daily time limit, then shows what's next on your calendar. If you really need in, there's an Emergency Override, but you have to finish a short breathing pause first
+DataLife is an iOS app (Swift / SwiftUI) that helps students cut down on recreational phone use. It blocks the apps you pick once you've used up a daily time limit that shrinks on busy days, then shows what's next on your calendar. If you really need in, there's an Emergency Override, but you have to finish a short breathing pause first.
+
+**Final submission:** branch `main`, commit `<HASH>`
 
 # Requirements
 
@@ -11,7 +13,7 @@ DataLife is an iOS app (Swift / SwiftUI) that helps students cut down on recreat
 | Xcode | Xcode 27.2 or newer (free) |
 | Simulator | iPhone 17, iOS 27.2 |
 
-## setup
+## Setup
 
 1. Install **Xcode** from the Mac App Store, open it once, and choose **iOS** when it asks which platforms to install.
 
@@ -29,23 +31,20 @@ With the app running in the Simulator:
 ```bash
 xcrun simctl launch --terminate-running-process booted devplaceholder.H9GAG3Q7.datalife -seedTestEvents
 ```
-This adds sample events for today, so the limit screen has tasks to show. Then run the app again from Xcode.
+This adds sample events for today, so the schedule-based limit and the limit screen have events to use. Then run the app again from Xcode.
 
-## Demo scenario
+## First run
 
-1. **Grant permission:** tap **1. Grant Screen Time Permission** and approve. If asked for Face ID, use **Features → Face ID → Matching Face** in the Simulator menu.
-2. **Pick apps:** tap **2. Select App to Block**, choose some categories, then tap **Done**.
-3. **Set a limit:** turn on **Block only after a daily time limit** and set the minutes.
-4. **Hit the limit:** tap **Simulate Reaching Limit (test)**. The apps get blocked and the **Limit Reached** screen opens, showing time used today and your **Upcoming Tasks** from the calendar.
-5. **Emergency override:** tap **Emergency Override** (top left), complete the breathing timer, then choose **Unblock for 5 min** or **Never mind**.
-6. **Customize breathing:** tap **Breathing Timer Settings** to change the breathe in, hold, breathe out and number of breaths.
-7. **Unblock:** tap **Unblock** to remove all blocks.
+1. Tap **1. Grant Screen Time Permission** and tap **Allow** once. If asked for Face ID, use **Features → Face ID → Matching Face** in the Simulator menu.
+2. Tap **2. Select App to Block**, choose some categories, then tap **Done**.
+3. Allow calendar access when asked.
 
 ## Notes
 
-- **Simulator limits:** the Simulator doesn't count real app usage, so the daily limit never triggers by itself there. Use **Simulate Reaching Limit (test)** instead. On some Macs the app picker shows empty categories and icons don't grey out; updating macOS fixed this for us. On a real iPhone, blocking and usage counting work.
-- **Real iPhone:** requires a **paid** Apple Developer account. Apple doesn't give the Family Controls permission to free accounts. Set that team under **Signing & Capabilities** for both the **datalife** and **DataLifeMonitor** targets.
-- **In progress:** the calendar-based allowance (`Allowance.swift`, `BusyTimeModel.swift`) isn't connected to the daily limit yet.
+- **Time-based blocking in the Simulator:** apps are not blocked automatically after the daily limit, because the iPhone Simulator doesn't record real app usage. Running DataLife on a real iPhone, where usage is counted, needs Apple's Family Controls permission, which requires a paid ($99/year) Apple Developer account; free accounts can't get it. We discussed this with our TA, who told us to implement what we could. The time-limit code is done (`TimeLimit.swift` and the `DataLifeMonitor` extension), and **Simulate Reaching Limit (test)** triggers the same block so the rest of the app can be tested. Blocking itself (picking apps and shielding them) works in the Simulator.
+- **Real iPhone:** with a paid account, set that team under **Signing & Capabilities** for both the **datalife** and **DataLifeMonitor** targets.
+- **App picker looks empty:** on some Macs the app picker shows empty categories and icons don't grey out; updating macOS fixed this for us.
+- **Privacy:** DataLife only reads when calendar events start and end. Nothing leaves the phone.
 
 ## Troubleshooting
 
@@ -54,4 +53,5 @@ This adds sample events for today, so the limit screen has tasks to show. Then r
 | "Cannot find … in scope" but the file exists | **Product → Clean Build Folder** (Shift+Cmd+K), then run again |
 | "unavailable in macOS" errors | Choose **iPhone 17** as the run device, not *My Mac* |
 | Simulator screen stays black | Quit Xcode and the Simulator, reopen, and run again |
+| Screen Time permission says "canceled" or "only one application" | Tap **Allow** once and wait; set up Face ID (**Features → Face ID → Enrolled**) before granting |
 | "Calendar access is off" | Simulator **Settings → Privacy & Security → Calendars → DataLife → Full Access** |
