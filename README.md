@@ -35,9 +35,28 @@ This adds sample events for today, so the schedule-based limit and the limit scr
 
 ## First run
 
-1. Tap **1. Grant Screen Time Permission** and tap **Allow** once. If asked for Face ID, use **Features → Face ID → Matching Face** in the Simulator menu.
-2. Tap **2. Select App to Block**, choose some categories, then tap **Done**.
-3. Allow calendar access when asked.
+1. On the **Welcome to DataLife** screen, tap **Allow** next to **Screen Time**, then **Allow** once more. If asked for Face ID, use **Features → Face ID → Matching Face** in the Simulator menu.
+2. Tap **Allow** next to **Calendar** and choose **Allow Full Access**.
+
+The app then opens on three tabs:
+
+- **Today:** today's limit and busy time, whether apps are blocked right now, and what's next on your calendar.
+- **Calendar:** your phone's calendar inside the app. Tap any day to see its events, which ones count as busy, and the screen time limit that day gets. The button at the top right opens the busy-time settings (manual busy times, allowance numbers, what counts as busy).
+- **Limits:** which apps are blocked, the daily limit, the emergency override and the breathing timer.
+
+## Demo scenarios
+
+### 1. A smaller limit on busy days
+1. On **Today**, tap **Select Apps to Block**, choose some categories, then tap **Done**.
+2. Open **Calendar** and tap different days. Busier days show more busy time and a smaller limit; each event says whether it counts as busy. To add a busy time by hand, tap the settings button (top right) › **Add Busy Time**.
+3. Open **Limits** and turn on **Block only after a daily time limit**, then **Set limit from my schedule**. **Today's limit** now comes from your schedule.
+4. Tap **Simulate Reaching Limit (test)**. The apps are blocked and the **Limit Reached** screen shows time used today and your upcoming tasks.
+
+### 2. Emergency override
+1. On the **Limit Reached** screen, tap **Emergency Override** (top left).
+2. Finish the breathing pause, then tap **Unblock for … min** (or **Never mind**).
+3. **Today** shows when the override ends. Tap **Re-block Apps Now** to lock the apps early.
+4. To change the override length, the daily override cap or the breathing pause, open **Limits**.
 
 ## Notes
 
