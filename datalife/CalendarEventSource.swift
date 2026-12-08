@@ -97,7 +97,8 @@ final class EventKitCalendarProvider: CalendarEventProviding {
         return store.events(matching: predicate).compactMap(Self.snapshot(of:))
     }
 
-    private static func snapshot(of event: EKEvent) -> CalendarEventSnapshot? {
+    /// The busy-time facts of one event. Also used by the Calendar tab to explain each event.
+    static func snapshot(of event: EKEvent) -> CalendarEventSnapshot? {
         guard let start = event.startDate, let end = event.endDate else { return nil }
 
         let availability: CalendarEventSnapshot.Availability

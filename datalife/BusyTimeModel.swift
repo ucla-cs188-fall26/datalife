@@ -207,8 +207,9 @@ final class BusyTimeModel: ObservableObject {
         }
     }
 
-    private func recalculate() {
-        let date = now()
+    /// Busy time and allowance for the day containing `date`, worked out the same way as today's.
+    /// Used for today and to preview other days on the Calendar tab. Changes nothing.
+    func calculate(for date: Date) -> (day: BusyDay, allowanceMinutes: Int, usedCalendars: Bool) {
         let liveIDs = settings.selectedCalendarIDs.intersection(availableCalendars.map(\.id))
         let usesCalendars = settings.useCalendars && access.canRead && !liveIDs.isEmpty
 
@@ -226,6 +227,14 @@ final class BusyTimeModel: ObservableObject {
             calendar: calendar
         )
         let allowance = settings.allowance.allowanceMinutes(busyMinutes: day.busyMinutes)
+        return (day, allowance, usesCalendars)
+    }
+
+    private func recalculate() {
+        let date = now()
+        let result = calculate(for: date)
+        let day = result.day
+        let allowance = result.allowanceMinutes
 
         let changed = allowance != allowanceMinutes || day.dayStart != today?.dayStart
         today = day
@@ -235,7 +244,7 @@ final class BusyTimeModel: ObservableObject {
             busyMinutes: day.busyMinutes,
             allowanceMinutes: allowance,
             calculatedAt: date,
-            usedCalendars: usesCalendars
+            usedCalendars: result.usedCalendars
         ))
         if changed { onAllowanceChange?(allowance) }
     }

@@ -1,9 +1,23 @@
 import SwiftUI
+import UIKit
+import Combine
+import EventKit
 import FamilyControls
 import ManagedSettings
 import DeviceActivity
 
+/// The app's tabs.
+enum AppTab: Hashable {
+    case today, calendar, limits
+}
+
+/// First launch asks for permissions; after that the app has three tabs:
+/// Today (limit, status, what's next), Calendar (the phone's calendar and busy time)
+/// and Limits (blocked apps, daily limit, emergency override).
+/// The blocking logic lives here and is shared by the tabs.
 struct ContentView: View {
+    @State private var tab: AppTab = .today
+    @StateObject private var upcoming = TodayCalendar()
     @State private var selection = ContentView.loadSelection()
     @State private var isPickerPresented = false
     @State private var authStatus = AuthorizationCenter.shared.authorizationStatus
@@ -61,7 +75,7 @@ struct ContentView: View {
             if needsPermissions {
                 permissionsScreen
             } else {
-                home
+                tabs
             }
         }
         .familyActivityPicker(isPresented: $isPickerPresented, selection: $selection)
@@ -94,8 +108,13 @@ struct ContentView: View {
                 authStatus = AuthorizationCenter.shared.authorizationStatus
                 checkLimitReached()
                 endOverrideIfExpired()
+                loadUpcoming()
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged).receive(on: RunLoop.main)) { _ in
+            loadUpcoming()
+        }
+        .task(id: busyTime.access) { loadUpcoming() }
         .fullScreenCover(isPresented: $showLimitScreen) {
             LimitReachedView(
                 limitMinutes: timeLimitOn ? limitMinutes : ContentView.demoLimitMinutes,
@@ -191,52 +210,161 @@ struct ContentView: View {
         }
     }
 
-    // MARK: Home
+    // MARK: Tabs
 
-    private var home: some View {
-        List {
-            Section { summary }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-
-            blockingSection
-
-            BusyTimeSections()
-
-            dailyLimitSection
-
-            overrideSection
-
-            Section {
-                if let overrideUntil, overrideUntil > .now {
-                    Text("Override active until \(overrideUntil.formatted(date: .omitted, time: .shortened))")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                }
-                // Preview of the screen shown when the daily limit is reached.
-                Button("Show Limit Reached Screen") { showLimitScreen = true }
-                Button("Take a Breather") { showBreathing = true }
-                // During an emergency override: end it early and block the apps again right away.
-                if overrideActive {
-                    Button {
-                        endOverrideNow()
-                    } label: {
-                        Label("Re-block Apps Now", systemImage: "lock.fill")
-                    }
-                    .foregroundStyle(.red)
-                }
-                Button("Breathing Timer Settings") { showBreathingSettings = true }
+    private var tabs: some View {
+        TabView(selection: $tab) {
+            Tab("Today", systemImage: "sun.max.fill", value: AppTab.today) {
+                todayTab
             }
-
-            if !statusMessage.isEmpty {
-                Section {
-                    Text(statusMessage)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+            Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
+                CalendarTabView()
+            }
+            Tab("Limits", systemImage: "hourglass", value: AppTab.limits) {
+                limitsTab
             }
         }
-        .listStyle(.insetGrouped)
+    }
+
+    // MARK: Today tab
+
+    private var todayTab: some View {
+        NavigationStack {
+            List {
+                Section { summary }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+
+                statusSection
+
+                upNextSection
+
+                Section {
+                    // Preview of the screen shown when the daily limit is reached.
+                    Button("Show Limit Reached Screen") { showLimitScreen = true }
+                    Button("Take a Breather") { showBreathing = true }
+                }
+
+                if !statusMessage.isEmpty {
+                    Section {
+                        Text(statusMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle("Today")
+        }
+    }
+
+    /// Whether apps are blocked right now, with the override controls when one is running.
+    private var statusSection: some View {
+        Section {
+            if !hasSelection {
+                Text("No apps chosen yet")
+                    .foregroundStyle(.secondary)
+                Button {
+                    isPickerPresented = true
+                } label: {
+                    Label("Select Apps to Block", systemImage: "apps.iphone")
+                }
+            } else if overrideActive, let overrideUntil {
+                Label("Override on until \(overrideUntil.formatted(date: .omitted, time: .shortened))",
+                      systemImage: "lock.open.fill")
+                    .foregroundStyle(.orange)
+                // During an emergency override: end it early and block the apps again right away.
+                Button {
+                    endOverrideNow()
+                } label: {
+                    Label("Re-block Apps Now", systemImage: "lock.fill")
+                }
+                .foregroundStyle(.red)
+            } else if shouldBlockNow {
+                Label(timeLimitOn ? "Daily limit reached: apps blocked" : "Apps blocked",
+                      systemImage: "lock.fill")
+                    .foregroundStyle(.red)
+            } else {
+                Label("Apps blocked after \(LimitReachedView.format(minutes: limitMinutes)) of use today",
+                      systemImage: "hourglass")
+                    .foregroundStyle(.green)
+            }
+        } header: {
+            Text("Right now")
+        }
+    }
+
+    /// The rest of today's events, from the phone's calendars.
+    private var upNextSection: some View {
+        Section {
+            if !busyTime.access.canRead {
+                Text("Calendar access is off, so DataLife can't show what's next.")
+                    .foregroundStyle(.secondary)
+            } else {
+                switch upcoming.state {
+                case .loading:
+                    ProgressView()
+                case .noAccess:
+                    Text("Calendar access is off.")
+                        .foregroundStyle(.secondary)
+                case .loaded(let events) where events.isEmpty:
+                    Text("Nothing else on your calendar today.")
+                        .foregroundStyle(.secondary)
+                case .loaded(let events):
+                    ForEach(events.prefix(3)) { event in
+                        HStack(spacing: 12) {
+                            Circle()
+                                .fill(event.color)
+                                .frame(width: 10, height: 10)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(event.title)
+                                    .fontWeight(.medium)
+                                Text(event.timeText)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            Button("Open Calendar") { tab = .calendar }
+        } header: {
+            Text("Up next")
+        }
+    }
+
+    /// Loads the rest of today's events for "Up next", once calendar access is granted.
+    private func loadUpcoming() {
+        guard busyTime.access.canRead else { return }
+        Task { await upcoming.load() }
+    }
+
+    // MARK: Limits tab
+
+    private var limitsTab: some View {
+        NavigationStack {
+            List {
+                blockingSection
+
+                dailyLimitSection
+
+                overrideSection
+
+                Section {
+                    Button("Breathing Timer Settings") { showBreathingSettings = true }
+                }
+
+                if !statusMessage.isEmpty {
+                    Section {
+                        Text(statusMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle("Limits")
+        }
     }
 
     /// Today's limit and busy time: the biggest numbers on the screen.
@@ -344,7 +472,10 @@ struct ContentView: View {
             Toggle("Block only after a daily time limit", isOn: $timeLimitOn)
             if timeLimitOn {
                 Toggle("Set limit from my schedule", isOn: $useSchedule)
-                if !useSchedule {
+                if useSchedule {
+                    LabeledContent("Today's limit", value: LimitReachedView.format(minutes: limitMinutes))
+                    Button("See busy time on the calendar") { tab = .calendar }
+                } else {
                     Stepper("Daily limit: \(limitMinutes) min", value: $limitMinutes, in: 1...240)
                 }
                 if let limitReachedAt {
