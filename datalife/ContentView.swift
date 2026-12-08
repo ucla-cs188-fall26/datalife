@@ -54,6 +54,21 @@ struct ContentView: View {
         return false
     }
 
+    /// Today's daily limit after taking off minutes borrowed yesterday.
+    /// Note: this is applied when DataLife restarts monitoring (e.g. when it's opened),
+    /// so if the app isn't opened tomorrow, yesterday's threshold stays in place.
+    private var todaysLimit: Int {
+        Borrowing.limit(limitMinutes, minus: Borrowing.owedToday)
+    }
+
+    /// Tomorrow's daily limit before borrowing, or nil if the daily limit is off.
+    private var tomorrowLimit: Int? {
+        guard timeLimitOn else { return nil }
+        guard useSchedule else { return limitMinutes }
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+        return min(240, max(1, busyTime.calculate(for: tomorrow).allowanceMinutes))
+    }
+
     /// True when the block should be on right now.
     private var shouldBlockNow: Bool {
         !timeLimitOn || limitReachedAt != nil
@@ -90,7 +105,7 @@ struct ContentView: View {
         }
         .onChange(of: useSchedule) { _, _ in applyScheduleLimit() }
         .onChange(of: busyTime.allowanceMinutes) { _, _ in applyScheduleLimit() }
-        .onChange(of: limitMinutes) { _, _ in
+        .onChange(of: todaysLimit) { _, _ in
             updateBlocking()
         }
         .onChange(of: busyTime.availableCalendars) { _, _ in useOwnCalendars() }
@@ -117,8 +132,9 @@ struct ContentView: View {
         .task(id: busyTime.access) { loadUpcoming() }
         .fullScreenCover(isPresented: $showLimitScreen) {
             LimitReachedView(
-                limitMinutes: timeLimitOn ? limitMinutes : ContentView.demoLimitMinutes,
+                limitMinutes: timeLimitOn ? todaysLimit : ContentView.demoLimitMinutes,
                 limitReachedAt: limitReachedAt ?? .now,
+                tomorrowLimit: tomorrowLimit,
                 onEmergencyOverride: startOverride
             )
         }
@@ -285,7 +301,7 @@ struct ContentView: View {
                       systemImage: "lock.fill")
                     .foregroundStyle(.red)
             } else {
-                Label("Apps blocked after \(LimitReachedView.format(minutes: limitMinutes)) of use today",
+                Label("Apps blocked after \(LimitReachedView.format(minutes: todaysLimit)) of use today",
                       systemImage: "hourglass")
                     .foregroundStyle(.green)
             }
@@ -372,10 +388,10 @@ struct ContentView: View {
         HStack(spacing: 12) {
             summaryTile(
                 title: "Today's limit",
-                value: LimitReachedView.format(minutes: timeLimitOn ? limitMinutes : busyTime.allowanceMinutes),
-                caption: timeLimitOn
-                    ? (useSchedule ? "From your schedule" : "Set manually")
-                    : "Allowance · limit off"
+                value: LimitReachedView.format(minutes: timeLimitOn ? todaysLimit : busyTime.allowanceMinutes),
+                caption: !timeLimitOn ? "Allowance · limit off"
+                    : Borrowing.owedToday > 0 ? "\(Borrowing.owedToday) min borrowed yesterday"
+                    : (useSchedule ? "From your schedule" : "Set manually")
             )
             summaryTile(
                 title: "Busy today",
@@ -416,7 +432,7 @@ struct ContentView: View {
                 Text("No app selected")
                     .foregroundStyle(.secondary)
             } else if !shouldBlockNow {
-                Text("Selected apps will be blocked after \(limitMinutes) min of use today")
+                Text("Selected apps will be blocked after \(todaysLimit) min of use today")
                     .foregroundStyle(.orange)
                     .fontWeight(.bold)
             } else {
@@ -459,7 +475,7 @@ struct ContentView: View {
         } header: {
             Text("Emergency override")
         } footer: {
-            Text("An override needs a short breathing pause first. Fewer overrides means more friction.")
+            Text("An override borrows its minutes from tomorrow's daily limit. Fewer overrides means more friction.")
         }
     }
 
@@ -469,10 +485,15 @@ struct ContentView: View {
             if timeLimitOn {
                 Toggle("Set limit from my schedule", isOn: $useSchedule)
                 if useSchedule {
-                    LabeledContent("Today's limit", value: LimitReachedView.format(minutes: limitMinutes))
+                    LabeledContent("Today's limit", value: LimitReachedView.format(minutes: todaysLimit))
                     Button("See busy time on the calendar") { tab = .calendar }
                 } else {
                     DurationPicker(title: "Daily limit", value: $limitMinutes, range: 1...240)
+                }
+                if Borrowing.owedToday > 0 {
+                    Text("Today: \(LimitReachedView.format(minutes: todaysLimit)), after \(Borrowing.owedToday) min borrowed yesterday")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
                 }
                 if let limitReachedAt {
                     Text("Limit reached at \(limitReachedAt.formatted(date: .omitted, time: .shortened))")
@@ -538,7 +559,7 @@ struct ContentView: View {
             return
         }
         do {
-            try TimeLimit.startMonitoring(selection: selection, minutes: limitMinutes)
+            try TimeLimit.startMonitoring(selection: selection, minutes: todaysLimit)
             statusMessage = ""
         } catch {
             statusMessage = "Couldn't start the time limit: \(error.localizedDescription)"
@@ -546,7 +567,7 @@ struct ContentView: View {
     }
 
     /// With "Set limit from my schedule" on, copies today's allowance into the daily limit.
-    /// Changing `limitMinutes` triggers its onChange, which restarts monitoring via updateBlocking().
+    /// Changing `limitMinutes` changes `todaysLimit`, whose onChange restarts monitoring via updateBlocking().
     private func applyScheduleLimit() {
         guard timeLimitOn, useSchedule else { return }
         let minutes = min(240, max(1, busyTime.allowanceMinutes))

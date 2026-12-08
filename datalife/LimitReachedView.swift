@@ -10,12 +10,14 @@ struct LimitReachedView: View {
     let limitMinutes: Int
     /// When the limit was reached. Usage keeps counting up from the limit after this.
     let limitReachedAt: Date
+    /// Tomorrow's daily limit before borrowing, or nil if no daily limit is set.
+    var tomorrowLimit: Int? = nil
     /// Called after the user confirms an emergency override.
     var onEmergencyOverride: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @StateObject private var calendar = TodayCalendar()
-    @State private var showBreathing = false
+    @State private var showBorrow = false
     @State private var overrideConfirmed = false
 
     var body: some View {
@@ -24,7 +26,7 @@ struct LimitReachedView: View {
                 if OverrideSettings.canOverride {
                     VStack(alignment: .leading, spacing: 2) {
                         Button("Emergency Override") {
-                            showBreathing = true
+                            showBorrow = true
                         }
                         .font(.title3)
                         .fontWeight(.semibold)
@@ -87,15 +89,15 @@ struct LimitReachedView: View {
         }
         .padding()
         .task { await calendar.load() }
-        // Friction before overriding: finish a short breathing pause first.
-        .fullScreenCover(isPresented: $showBreathing, onDismiss: {
+        // Friction before overriding: the minutes are borrowed from tomorrow's limit.
+        .fullScreenCover(isPresented: $showBorrow, onDismiss: {
             if overrideConfirmed {
                 overrideConfirmed = false
                 onEmergencyOverride()
                 dismiss()
             }
         }) {
-            BreathingView(continueTitle: "Unblock for \(OverrideSettings.minutes) min") {
+            BorrowView(minutes: OverrideSettings.minutes, tomorrowLimit: tomorrowLimit) {
                 overrideConfirmed = true
             }
         }

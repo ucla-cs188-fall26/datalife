@@ -1,6 +1,6 @@
 # datalife
 
-DataLife is an iOS app (Swift / SwiftUI) that helps students cut down on recreational phone use. It blocks the apps you pick once you've used up a daily time limit that shrinks on busy days, then shows what's next on your calendar. If you really need in, there's an Emergency Override, but you have to finish a short breathing pause first.
+DataLife is an iOS app (Swift / SwiftUI) that helps students cut down on recreational phone use. It blocks the apps you pick once you've used up a daily time limit that shrinks on busy days, then shows what's next on your calendar. If you really need in, there's an Emergency Override, but the minutes are borrowed from tomorrow's daily limit.
 
 **Final submission:** branch `main`, commit `<HASH>`
 
@@ -54,7 +54,7 @@ The app then opens on three tabs:
 
 ### 2. Emergency override
 1. On the **Limit Reached** screen, tap **Emergency Override** (top left).
-2. Finish the breathing pause, then tap **Unblock for … min** (or **Never mind**).
+2. See how much shorter tomorrow's limit will be, then tap **Borrow … min** (or **Never mind**).
 3. **Today** shows when the override ends. Tap **Re-block Apps Now** to lock the apps early.
 4. To change the override length, the daily override cap or the breathing pause, open **Limits**.
 
