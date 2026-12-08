@@ -20,7 +20,8 @@ enum BreathingSettings {
 struct BreathingView: View {
     /// Label for the button shown once the pause is finished. If nil, only "Done" is shown.
     var continueTitle: String? = nil
-    /// Called when the user taps the continue button after finishing.
+    /// Called when the user taps the continue button after finishing. The caller decides
+    /// what comes next (this view doesn't close itself, so it can be one step of a flow).
     var onContinue: () -> Void = {}
 
     @AppStorage(BreathingSettings.inhaleKey) private var inhale = BreathingSettings.defaultInhale
@@ -90,7 +91,6 @@ struct BreathingView: View {
                         if let continueTitle {
                             Button {
                                 onContinue()
-                                dismiss()
                             } label: {
                                 Text(continueTitle)
                                     .font(.title3).fontWeight(.semibold)

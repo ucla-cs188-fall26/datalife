@@ -475,7 +475,7 @@ struct ContentView: View {
         } header: {
             Text("Emergency override")
         } footer: {
-            Text("An override borrows its minutes from tomorrow's daily limit. Fewer overrides means more friction.")
+            Text("An override needs a breathing pause and a reason, and borrows its minutes from tomorrow's daily limit. Fewer overrides means more friction.")
         }
     }
 

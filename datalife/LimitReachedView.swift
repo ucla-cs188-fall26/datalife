@@ -17,7 +17,7 @@ struct LimitReachedView: View {
 
     @Environment(\.dismiss) private var dismiss
     @StateObject private var calendar = TodayCalendar()
-    @State private var showBorrow = false
+    @State private var showOverrideFlow = false
     @State private var overrideConfirmed = false
 
     var body: some View {
@@ -26,7 +26,7 @@ struct LimitReachedView: View {
                 if OverrideSettings.canOverride {
                     VStack(alignment: .leading, spacing: 2) {
                         Button("Emergency Override") {
-                            showBorrow = true
+                            showOverrideFlow = true
                         }
                         .font(.title3)
                         .fontWeight(.semibold)
@@ -89,15 +89,15 @@ struct LimitReachedView: View {
         }
         .padding()
         .task { await calendar.load() }
-        // Friction before overriding: the minutes are borrowed from tomorrow's limit.
-        .fullScreenCover(isPresented: $showBorrow, onDismiss: {
+        // Friction before overriding: breathe, say why, then borrow the minutes from tomorrow.
+        .fullScreenCover(isPresented: $showOverrideFlow, onDismiss: {
             if overrideConfirmed {
                 overrideConfirmed = false
                 onEmergencyOverride()
                 dismiss()
             }
         }) {
-            BorrowView(minutes: OverrideSettings.minutes, tomorrowLimit: tomorrowLimit) {
+            OverrideFlowView(minutes: OverrideSettings.minutes, tomorrowLimit: tomorrowLimit) {
                 overrideConfirmed = true
             }
         }
