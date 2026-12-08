@@ -15,7 +15,7 @@ struct LimitReachedView: View {
 
     @Environment(\.dismiss) private var dismiss
     @StateObject private var calendar = TodayCalendar()
-    @State private var showBreathing = false
+    @State private var showIntent = false
     @State private var overrideConfirmed = false
 
     var body: some View {
@@ -24,7 +24,7 @@ struct LimitReachedView: View {
                 if OverrideSettings.canOverride {
                     VStack(alignment: .leading, spacing: 2) {
                         Button("Emergency Override") {
-                            showBreathing = true
+                            showIntent = true
                         }
                         .font(.title3)
                         .fontWeight(.semibold)
@@ -87,15 +87,15 @@ struct LimitReachedView: View {
         }
         .padding()
         .task { await calendar.load() }
-        // Friction before overriding: finish a short breathing pause first.
-        .fullScreenCover(isPresented: $showBreathing, onDismiss: {
+        // Friction before overriding: say why you need in, then confirm.
+        .fullScreenCover(isPresented: $showIntent, onDismiss: {
             if overrideConfirmed {
                 overrideConfirmed = false
                 onEmergencyOverride()
                 dismiss()
             }
         }) {
-            BreathingView(continueTitle: "Unblock for \(OverrideSettings.minutes) min") {
+            IntentView(minutes: OverrideSettings.minutes) {
                 overrideConfirmed = true
             }
         }

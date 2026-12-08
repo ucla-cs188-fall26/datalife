@@ -459,7 +459,7 @@ struct ContentView: View {
         } header: {
             Text("Emergency override")
         } footer: {
-            Text("An override needs a short breathing pause first. Fewer overrides means more friction.")
+            Text("An override asks why you need in first. Fewer overrides means more friction.")
         }
     }
 
