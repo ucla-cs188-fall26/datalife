@@ -138,9 +138,9 @@ struct BreathingSettingsView: View {
         NavigationStack {
             Form {
                 Section("Each breath") {
-                    Stepper("Breathe in: \(inhale) sec", value: $inhale, in: 2...10)
-                    Stepper(hold == 0 ? "Hold: off" : "Hold: \(hold) sec", value: $hold, in: 0...10)
-                    Stepper("Breathe out: \(exhale) sec", value: $exhale, in: 2...10)
+                    DurationPicker(title: "Breathe in", value: $inhale, range: 2...10, unit: .seconds)
+                    DurationPicker(title: "Hold", value: $hold, range: 0...10, unit: .seconds, zeroLabel: "Off")
+                    DurationPicker(title: "Breathe out", value: $exhale, range: 2...10, unit: .seconds)
                 }
                 .font(.title3)
 

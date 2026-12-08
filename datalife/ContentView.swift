@@ -445,11 +445,7 @@ struct ContentView: View {
 
     private var overrideSection: some View {
         Section {
-            Stepper("Unblocks for: \(LimitReachedView.format(minutes: overrideMinutesSetting))") {
-                overrideMinutesSetting = OverrideSettings.step(overrideMinutesSetting, in: OverrideSettings.minutesSteps, up: true)
-            } onDecrement: {
-                overrideMinutesSetting = OverrideSettings.step(overrideMinutesSetting, in: OverrideSettings.minutesSteps, up: false)
-            }
+            DurationPicker(title: "Unblocks for", value: $overrideMinutesSetting, range: OverrideSettings.minutesRange)
             Stepper("Max per day: \(OverrideSettings.describe(maxPerDay: overrideMaxPerDay))") {
                 overrideMaxPerDay = OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: true)
             } onDecrement: {
@@ -476,7 +472,7 @@ struct ContentView: View {
                     LabeledContent("Today's limit", value: LimitReachedView.format(minutes: limitMinutes))
                     Button("See busy time on the calendar") { tab = .calendar }
                 } else {
-                    Stepper("Daily limit: \(limitMinutes) min", value: $limitMinutes, in: 1...240)
+                    DurationPicker(title: "Daily limit", value: $limitMinutes, range: 1...240)
                 }
                 if let limitReachedAt {
                     Text("Limit reached at \(limitReachedAt.formatted(date: .omitted, time: .shortened))")

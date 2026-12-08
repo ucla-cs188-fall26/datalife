@@ -15,7 +15,6 @@ enum OverrideSettings {
     static let maxPerDayRange = 0...100
 
     /// Stepper values: small steps for small numbers, bigger jumps further up.
-    static let minutesSteps = Array(1...15) + Array(stride(from: 20, through: 60, by: 5))
     static let maxPerDaySteps = Array(0...10) + Array(stride(from: 15, through: 50, by: 5))
         + Array(stride(from: 60, through: 100, by: 10))
 

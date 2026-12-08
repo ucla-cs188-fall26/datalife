@@ -108,18 +108,18 @@ struct BusyTimeSections: View {
 
     private var allowanceSection: some View {
         Section {
-            Stepper("Free day: \(LimitReachedView.format(minutes: busyTime.settings.allowance.baseMinutes))",
-                    value: $busyTime.settings.allowance.baseMinutes, in: 15...240, step: 5)
+            DurationPicker(title: "Free day", value: $busyTime.settings.allowance.baseMinutes, range: 15...240)
                 .onChange(of: busyTime.settings.allowance.baseMinutes) { _, base in
                     if busyTime.settings.allowance.minMinutes > base {
                         busyTime.settings.allowance.minMinutes = base
                     }
                 }
-            Stepper("Minimum: \(LimitReachedView.format(minutes: busyTime.settings.allowance.minMinutes))",
-                    value: $busyTime.settings.allowance.minMinutes,
-                    in: 0...max(0, busyTime.settings.allowance.baseMinutes), step: 5)
-            Stepper("Less per busy hour: \(Int(busyTime.settings.allowance.minutesReducedPerBusyHour)) min",
-                    value: $busyTime.settings.allowance.minutesReducedPerBusyHour, in: 0...60, step: 5)
+            DurationPicker(title: "Minimum", value: $busyTime.settings.allowance.minMinutes,
+                           range: 0...max(0, busyTime.settings.allowance.baseMinutes))
+            DurationPicker(title: "Less per busy hour", value: Binding(
+                get: { Int(busyTime.settings.allowance.minutesReducedPerBusyHour) },
+                set: { busyTime.settings.allowance.minutesReducedPerBusyHour = Double($0) }
+            ), range: 0...60)
         } header: {
             Text("Daily allowance")
         } footer: {
