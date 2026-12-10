@@ -78,6 +78,12 @@
 </p>
 
 <h2 id="research">User research</h2>
+<p>
+  We interviewed 5 students and one expert, who was an instructor,
+  each for about 30 minutes, in person or over Zoom. We also conducted cognitive
+  walkthroughs with some students to better understand how users will interact with
+  our app.
+</p>
 <p>What we learned:</p>
 <ul>
   <li>Students often scroll longer than they intended, especially when they're unsure how to start an assignment.</li>
@@ -88,45 +94,66 @@
 </ul>
 
 <blockquote>
-  "Participant quote goes here."
-  <cite>Participant 1</cite>
+  "I don't see why the existing blocker apps don't do this (calendar integration) already."
+</blockquote>
+<blockquote>
+  "Reminding you what tasks to be done when you are out of time was helpful."
+</blockquote>
+<blockquote>
+  "In the moment maybe split second you want to unblock it but waiting that amount of 
+  time is helpful to reconsider."
 </blockquote>
 
-<h2 id="sketches">Sketches and storyboards</h2>
+<h2 id="sketches">Sketch and storyboard</h2>
 <div class="grid">
   <figure>
-    <img src="images/sketch1.jpg" alt="Early sketch of the DataLife app">
+    <img src="images/sketch.jpeg" alt="Early sketch of the DataLife app">
     <figcaption>Early sketch</figcaption>
   </figure>
   <figure>
-    <img src="images/storyboard1.jpg" alt="Storyboard of a student on a busy day">
+    <img src="images/storyboard.jpeg" alt="Storyboard of a student on a busy day">
     <figcaption>Storyboard</figcaption>
   </figure>
 </div>
 
-<h2 id="prototypes">Parallel prototypes: how much time to allow</h2>
+<h2 id="prototypes">Parallel prototypes: getting past the block</h2>
 <p>
-  Demo feedback suggested other ways to turn a student's schedule into a daily allowance,
-  so we prototyped three versions of the time-allocation algorithm side by side.
+  At our demo, some people found the breathing timer effective, but others felt that just
+  waiting wasn't enough to stop the urge to scroll. We prototyped three other kinds of
+  friction for the emergency override: reflection, cost, and all of them combined.
 </p>
 
 <div class="grid">
+  <div class="card">
+    <h3>1. State your intent</h3>
+    <p>See today's calendar and choose why you want to unblock: something important, or just bored?</p>
+    <p><em>Challenges: waiting alone is enough to stop an urge.</em></p>
+    <img src="images/pp-intent.png" alt="State your intent prototype">
+    <p><a href="https://github.com/ucla-cs188-fall26/datalife/tree/pp2-state-intent">Code</a></p>
+  </div>
+  <div class="card">
+    <h3>2. Borrow from tomorrow</h3>
+    <p>Every minute unblocked today comes off tomorrow's allowance.</p>
+    <p><em>Challenges: an override should be free.</em></p>
+    <img src="images/pp-borrow.png" alt="Borrow from tomorrow prototype">
+    <p><a href="https://github.com/ucla-cs188-fall26/datalife/tree/pp3-borrow-tomorrow">Code</a></p>
+  </div>
   <div class="card chosen">
     <span class="badge">Chosen</span>
-    <h3>A: Busy-hours reduction</h3>
-    <p>Start from a free-day allowance (120 min) and remove 15 minutes for every busy hour, never going below 30 minutes.</p>
-    <p><em>2 busy hours → 90 min; 6 busy hours → 30 min.</em></p>
-    <img src="images/prototype-a.png" alt="Screenshot of prototype A">
-  </div>
-  <div class="card">
-  </div>
-  <div class="card">
+    <h3>3. Breathe + intent + borrow</h3>
+    <p>A breathing pause, then stating your intent, then borrowing from tomorrow if you still continue.</p>
+    <p><em>Challenges: one kind of friction is enough.</em></p>
+    <img src="images/pp-combo.png" alt="Combined prototype">
+    <p><a href="https://github.com/ucla-cs188-fall26/datalife/tree/pp3-combo">Code</a></p>
   </div>
 </div>
 
-<h3>What testers said</h3>
-
-<h3>Why we chose A</h3>
+<h3>Why we chose version 3</h3>
+<p>
+  Based on the people we showed this to, the breathing timer was a necessary point 
+  of friction and the borrow was helpful to add accountability and prevent overuse.
+  Intent was also a useful addition to add another layer of self reflection.
+</p>
 
 <h2 id="goals">Design goals</h2>
 <table>
@@ -161,12 +188,32 @@
 </ul>
 
 <h2 id="demo">Demo</h2>
-
+<div class="video">
+  <iframe src="https://drive.google.com/file/d/1ZqaSct3mhcn51kz9d3RrgHPxmGu8aV2E/preview" title="DataLife demo" allow="autoplay" allowfullscreen></iframe>
+</div>
 <h2 id="testing">Usability testing</h2>
 
 <h3>Where people hesitated or got stuck</h3>
+<p><strong>Participant 1</strong></p>
+<ul>
+  <li><strong>Finding manual busy time:</strong> they struggled to find where to add busy time by hand. It sits behind an unlabeled settings icon on the Calendar tab.</li>
+  <li><strong>Unlimited overrides:</strong> they were confused that emergency unblocks are unlimited by default, which seemed to undercut the point of the limit.</li>
+</ul>
+<p><strong>Participant 2</strong></p>
+<ul>
+  <li><strong>What counts as busy:</strong> they worried about people who put non-busy activities on their calendar, like "relaxing time", which DataLife would count as busy.</li>
+  <li><strong>Borrowing from tomorrow:</strong> they didn't find losing tomorrow's time a useful deterrent to unblocking.</li>
+  <li><strong>Sharing calendar data:</strong> they hesitated before giving calendar access until we explained that DataLife reads the iPhone's built-in calendar and keeps the data on the phone.</li>
+</ul>
 
 <h3>What we'd change next</h3>
+<ul>
+  <li>Label the busy-time settings clearly instead of using a bare settings icon.</li>
+  <li>Default emergency unblocks to 3 per day instead of unlimited.</li>
+  <li>Make "borrow from tomorrow" an opt-in setting, for users who find it motivating.</li>
+  <li>Let users mark which calendars or events count as busy, so time like "relaxing" doesn't shrink their limit.</li>
+  <li>Explain on the permission screen that only event start and end times are read, and nothing leaves the phone.</li>
+</ul>
 
 <footer>
   <p>
