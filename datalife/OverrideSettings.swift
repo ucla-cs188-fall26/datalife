@@ -9,13 +9,14 @@ enum OverrideSettings {
 
     // Prototype defaults.
     static let defaultMinutes = 5
-    /// 0 means unlimited.
-    static let defaultMaxPerDay = 0
+    /// 0 means unlimited (set with the Unlimited button in Limits).
+    static let defaultMaxPerDay = 3
+    static let unlimited = 0
     static let minutesRange = 1...60
-    static let maxPerDayRange = 0...100
+    static let maxPerDayRange = 1...100
 
     /// Stepper values: small steps for small numbers, bigger jumps further up.
-    static let maxPerDaySteps = Array(0...10) + Array(stride(from: 15, through: 50, by: 5))
+    static let maxPerDaySteps = Array(1...10) + Array(stride(from: 15, through: 50, by: 5))
         + Array(stride(from: 60, through: 100, by: 10))
 
     /// The next value up or down from `value` in `steps` (clamped to the ends).

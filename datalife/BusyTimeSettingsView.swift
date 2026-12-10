@@ -12,7 +12,6 @@ extension TimeLimit {
 struct BusyTimeSections: View {
     @EnvironmentObject private var busyTime: BusyTimeModel
     @Environment(\.openURL) private var openURL
-    @State private var showAddPeriod = false
 
     var body: some View {
         todaySection
@@ -86,23 +85,9 @@ struct BusyTimeSections: View {
 
     private var manualSection: some View {
         Section {
-            ForEach(busyTime.settings.manualPeriods) { period in
-                Text(Self.describe(period))
-                    .foregroundStyle(Self.isPast(period) ? .secondary : .primary)
-            }
-            .onDelete { offsets in
-                busyTime.settings.manualPeriods.remove(atOffsets: offsets)
-            }
-            Button("Add Busy Time") { showAddPeriod = true }
-                .sheet(isPresented: $showAddPeriod) {
-                    AddBusyPeriodView { period in
-                        busyTime.settings.manualPeriods.append(period)
-                    }
-                }
-        } header: {
-            Text("Manual busy times")
+            ManualBusyTimesLink()
         } footer: {
-            Text("For classes, work or anything that isn't on your calendar. Swipe left to delete.")
+            Text("For classes, work or anything that isn't on your calendar.")
         }
     }
 
@@ -191,6 +176,57 @@ struct BusyTimeSections: View {
     static func isPast(_ period: ManualBusyPeriod) -> Bool {
         if case let .once(_, end) = period.kind { return end < .now }
         return false
+    }
+}
+
+/// A row that opens the manual busy times page. Used in Busy Time settings and on the Calendar tab.
+struct ManualBusyTimesLink: View {
+    @EnvironmentObject private var busyTime: BusyTimeModel
+
+    var body: some View {
+        NavigationLink {
+            ManualBusyTimesView()
+        } label: {
+            LabeledContent {
+                Text("\(busyTime.settings.manualPeriods.count)")
+            } label: {
+                Label("Manual Busy Times", systemImage: "clock.badge.checkmark")
+            }
+        }
+    }
+}
+
+/// Its own page for busy times added by hand: list, add, swipe to delete.
+struct ManualBusyTimesView: View {
+    @EnvironmentObject private var busyTime: BusyTimeModel
+    @State private var showAddPeriod = false
+
+    var body: some View {
+        List {
+            Section {
+                if busyTime.settings.manualPeriods.isEmpty {
+                    Text("No busy times added yet")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(busyTime.settings.manualPeriods) { period in
+                    Text(BusyTimeSections.describe(period))
+                        .foregroundStyle(BusyTimeSections.isPast(period) ? .secondary : .primary)
+                }
+                .onDelete { offsets in
+                    busyTime.settings.manualPeriods.remove(atOffsets: offsets)
+                }
+                Button("Add Busy Time") { showAddPeriod = true }
+            } footer: {
+                Text("For classes, work or anything that isn't on your calendar. Swipe left to delete.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Manual Busy Times")
+        .sheet(isPresented: $showAddPeriod) {
+            AddBusyPeriodView { period in
+                busyTime.settings.manualPeriods.append(period)
+            }
+        }
     }
 }
 

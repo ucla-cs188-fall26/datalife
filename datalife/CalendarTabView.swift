@@ -49,17 +49,16 @@ struct CalendarTabView: View {
                     eventRows
                 }
 
-                let manual = manualPeriods
-                if !manual.isEmpty {
-                    Section("Busy times you added") {
-                        ForEach(manual, id: \.self) { interval in
-                            HStack {
-                                Text(BusyTimeSections.timeRange(interval.start, interval.end))
-                                Spacer()
-                                busyBadge
-                            }
+                Section("Busy times you added") {
+                    ForEach(manualPeriods, id: \.self) { interval in
+                        HStack {
+                            Text(BusyTimeSections.timeRange(interval.start, interval.end))
+                            Spacer()
+                            busyBadge
                         }
                     }
+                    // Same page as in the Busy Time settings (top right).
+                    ManualBusyTimesLink()
                 }
 
                 Section {

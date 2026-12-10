@@ -459,14 +459,37 @@ struct ContentView: View {
         }
     }
 
+    /// "Max per day" with an Unlimited button next to the − / + buttons.
+    /// Unlimited is stored as 0; − / + (or tapping Unlimited again) go back to the default of 3.
+    private var maxPerDayRow: some View {
+        let isUnlimited = overrideMaxPerDay == OverrideSettings.unlimited
+        return HStack {
+            // When Unlimited is on, the highlighted button already says so.
+            Text(isUnlimited ? "Max per day" : "Max per day: \(overrideMaxPerDay)")
+                .lineLimit(1)
+            Spacer()
+            Button("Unlimited") {
+                overrideMaxPerDay = isUnlimited ? OverrideSettings.defaultMaxPerDay : OverrideSettings.unlimited
+            }
+            .buttonStyle(.bordered)
+            .tint(isUnlimited ? .accentColor : .secondary)
+            .fontWeight(isUnlimited ? .semibold : .regular)
+            Stepper("Max per day") {
+                overrideMaxPerDay = isUnlimited ? OverrideSettings.defaultMaxPerDay
+                    : OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: true)
+            } onDecrement: {
+                overrideMaxPerDay = isUnlimited ? OverrideSettings.defaultMaxPerDay
+                    : OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: false)
+            }
+            .labelsHidden()
+            .fixedSize()
+        }
+    }
+
     private var overrideSection: some View {
         Section {
             DurationPicker(title: "Unblocks for", value: $overrideMinutesSetting, range: OverrideSettings.minutesRange)
-            Stepper("Max per day: \(OverrideSettings.describe(maxPerDay: overrideMaxPerDay))") {
-                overrideMaxPerDay = OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: true)
-            } onDecrement: {
-                overrideMaxPerDay = OverrideSettings.step(overrideMaxPerDay, in: OverrideSettings.maxPerDaySteps, up: false)
-            }
+            maxPerDayRow
             if overrideMaxPerDay > 0 {
                 Text("Used today: \(min(OverrideSettings.usedToday, overrideMaxPerDay)) of \(overrideMaxPerDay)")
                     .font(.footnote)
