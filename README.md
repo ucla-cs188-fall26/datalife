@@ -1,5 +1,7 @@
 # datalife
 
+![screenshot](datalife_logo.png)
+
 DataLife is an iOS app (Swift / SwiftUI) that helps students cut down on recreational phone use. It blocks the apps you pick once you've used up a daily time limit that shrinks on busy days, then shows what's next on your calendar. If you really need in, there's an Emergency Override, but you have to finish a short breathing pause, say why you need in, and borrow the minutes from tomorrow's daily limit.
 
 **Final submission:** branch `main`, commit `<HASH>`
